@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmic Atlas - Star Tracker Dashboard</title>
+  <meta name="description" content="Stunning RESTful API Client and Dashboard for tracking Galaxies, Stars, and Planets.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    {
+      const colorScheme = localStorage.getItem("color-scheme") || "dark";
+      document.documentElement.setAttribute("data-theme", colorScheme);
+      document.querySelector('meta[name="color-scheme"]').content = colorScheme === "dark" ? "dark" : "light";
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <header class="app-header">
+    <div class="logo-container">
+      <span class="logo-icon">✨</span>
+      <h1>COSMIC ATLAS</h1>
+      <span class="badge">API v1.0</span>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn btn-secondary btn-icon" title="Toggle Theme" aria-label="Toggle dark mode">
+        <span class="theme-icon-light">☀️</span>
+        <span class="theme-icon-dark">🌙</span>
+      </button>
+      <span id="apiStatus" class="status-indicator online">API Online</span>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+    <section class="overview-section">
+      <div class="section-header">
+        <h2>System Control Panel</h2>
+        <p>Interactive dashboard powered by SQLite, Sequelize ORM, and Express REST API.</p>
+      </div>
+      
+      <div class="action-grid">
+        <button onclick="openModal('galaxyModal')" class="btn btn-primary" id="btnNewGalaxy">
+          <span class="btn-icon-plus">+</span> Add Galaxy
+        </button>
+        <button onclick="openModal('starModal')" class="btn btn-primary" id="btnNewStar">
+          <span class="btn-icon-plus">+</span> Add Star
+        </button>
+        <button onclick="openModal('planetModal')" class="btn btn-primary" id="btnNewPlanet">
+          <span class="btn-icon-plus">+</span> Add Planet
+        </button>
+        <button onclick="openAssociateModal()" class="btn btn-accent" id="btnLinkPlanet">
+          <span class="btn-icon-plus">🔗</span> Link Star & Planet
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid Columns -->
+    <div class="data-grid">
+      <!-- Galaxies Column -->
+      <div class="grid-column">
+        <div class="column-header">
+          <h3>🌌 Galaxies</h3>
+          <span class="count-badge" id="galaxyCount">0</span>
+        </div>
+        <div class="cards-container" id="galaxiesList">
+          <!-- Dynamically populated -->
+          <div class="loading-state">Scanning sector...</div>
+        </div>
+      </div>
+
+      <!-- Stars Column -->
+      <div class="grid-column">
+        <div class="column-header">
+          <h3>☀️ Stars</h3>
+          <span class="count-badge" id="starCount">0</span>
+        </div>
+        <div class="cards-container" id="starsList">
+          <!-- Dynamically populated -->
+          <div class="loading-state">Scanning sector...</div>
+        </div>
+      </div>
+
+      <!-- Planets Column -->
+      <div class="grid-column">
+        <div class="column-header">
+          <h3>🪐 Planets</h3>
+          <span class="count-badge" id="planetCount">0</span>
+        </div>
+        <div class="cards-container" id="planetsList">
+          <!-- Dynamically populated -->
+          <div class="loading-state">Scanning sector...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modals -->
+  
+  <!-- Galaxy Modal -->
+  <dialog id="galaxyModal" closedby="any" aria-labelledby="galaxyModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="galaxyModalTitle">Add Galaxy</h3>
+        <button onclick="closeModal('galaxyModal')" class="btn-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="galaxyForm" method="dialog">
+        <input type="hidden" id="galaxyId" name="id">
+        <div class="form-group">
+          <label for="galaxyName">Galaxy Name</label>
+          <input type="text" id="galaxyName" name="name" required placeholder="e.g., Milky Way">
+        </div>
+        <div class="form-group">
+          <label for="galaxyType">Morphological Type</label>
+          <select id="galaxyType" name="type" required>
+            <option value="Spiral">Spiral</option>
+            <option value="Elliptical">Elliptical</option>
+            <option value="Lenticular">Lenticular</option>
+            <option value="Irregular">Irregular</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="galaxyDistance">Distance (Light Years)</label>
+          <input type="number" id="galaxyDistance" name="distanceLightYears" min="0" step="any" required placeholder="0 for host galaxy">
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('galaxyModal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitGalaxy">Save Galaxy</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Star Modal -->
+  <dialog id="starModal" closedby="any" aria-labelledby="starModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="starModalTitle">Add Star</h3>
+        <button onclick="closeModal('starModal')" class="btn-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="starForm" method="dialog">
+        <input type="hidden" id="starId" name="id">
+        <div class="form-group">
+          <label for="starName">Star Name</label>
+          <input type="text" id="starName" name="name" required placeholder="e.g., Alpha Centauri A">
+        </div>
+        <div class="form-group">
+          <label for="starSpectral">Spectral Classification</label>
+          <input type="text" id="starSpectral" name="spectralType" required placeholder="e.g., G2V, M5.5Ve">
+        </div>
+        <div class="form-group">
+          <label for="starLuminosity">Luminosity (Solar Units)</label>
+          <input type="number" id="starLuminosity" name="luminosity" min="0" step="any" required placeholder="e.g., 1.0, 25.4">
+        </div>
+        <div class="form-group">
+          <label for="starGalaxyId">Host Galaxy</label>
+          <select id="starGalaxyId" name="galaxyId" required>
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('starModal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitStar">Save Star</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Planet Modal -->
+  <dialog id="planetModal" closedby="any" aria-labelledby="planetModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="planetModalTitle">Add Planet</h3>
+        <button onclick="closeModal('planetModal')" class="btn-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="planetForm" method="dialog">
+        <input type="hidden" id="planetId" name="id">
+        <div class="form-group">
+          <label for="planetName">Planet Name</label>
+          <input type="text" id="planetName" name="name" required placeholder="e.g., Kepler-186f">
+        </div>
+        <div class="form-group">
+          <label for="planetType">Planet Classification</label>
+          <select id="planetType" name="type" required>
+            <option value="Terrestrial">Terrestrial (Rocky)</option>
+            <option value="Gas Giant">Gas Giant</option>
+            <option value="Ice Giant">Ice Giant</option>
+            <option value="Super-Earth">Super-Earth</option>
+            <option value="Dwarf Planet">Dwarf Planet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="planetMass">Mass (Earth Masses)</label>
+          <input type="number" id="planetMass" name="mass" min="0" step="any" required placeholder="e.g., 1.0, 317.8">
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('planetModal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitPlanet">Save Planet</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Associate Modal -->
+  <dialog id="associateModal" closedby="any" aria-labelledby="associateModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="associateModalTitle">Link Star & Planet</h3>
+        <button onclick="closeModal('associateModal')" class="btn-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="associateForm" method="dialog">
+        <div class="form-group">
+          <label for="associateStarId">Select Star</label>
+          <select id="associateStarId" name="starId" required>
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="associatePlanetId">Select Orbiting Planet</label>
+          <select id="associatePlanetId" name="planetId" required>
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('associateModal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-accent" id="btnSubmitLink">Establish Orbit</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification System -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="app-footer">
+    <p>SpaceObjectLib RESTful API &bull; Built with SQLite, Sequelize, Express, and HTML5</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

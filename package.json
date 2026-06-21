@@ -1,0 +1,19 @@
+{
+  "name": "space-object-lib-api",
+  "version": "1.0.0",
+  "description": "RESTful Express API for Galaxy, Star, and Planet resources with Sequelize and SQLite",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "sequelize": "^6.37.3",
+    "sqlite3": "^5.1.7"
+  }
+}
