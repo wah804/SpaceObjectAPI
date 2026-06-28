@@ -7,8 +7,8 @@ const PORT = process.env.PORT || 3000;
 async function startServer() {
   try {
     // Sync models to SQLite database
-    // { force: false } will not drop tables if they exist
-    await sequelize.sync({ force: false });
+    // { alter: true } will dynamically add columns if they don't exist
+    await sequelize.sync({ alter: true });
     console.log('Database synchronized.');
 
     // Seed database with default data

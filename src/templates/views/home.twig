@@ -1,0 +1,56 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="overview-section">
+  <div class="section-header">
+    <h2>System Control Panel</h2>
+    <p>Welcome to the Cosmic Atlas. Explore, create, and manage celestial bodies in our localized SQLite database.</p>
+  </div>
+  
+  <div class="action-grid">
+    <a href="/galaxies/new" class="btn btn-primary">+ Add Galaxy</a>
+    <a href="/stars/new" class="btn btn-primary">+ Add Star</a>
+    <a href="/planets/new" class="btn btn-primary">+ Add Planet</a>
+  </div>
+</section>
+
+<div class="data-grid" style="margin-top: 2rem;">
+  <!-- Galaxies Summary Card -->
+  <div class="grid-column">
+    <div class="column-header">
+      <h3>🌌 Galaxies</h3>
+      <span class="count-badge">{{ galaxyCount }}</span>
+    </div>
+    <div class="cards-container" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; align-items: center; justify-content: center; min-height: 200px;">
+      <p style="text-align: center; color: var(--text-secondary);">Manage morphological spiral, elliptical, lenticular, or irregular galaxies.</p>
+      <a href="/galaxies" class="btn btn-secondary" style="width: 100%;">View All Galaxies</a>
+    </div>
+  </div>
+
+  <!-- Stars Summary Card -->
+  <div class="grid-column">
+    <div class="column-header">
+      <h3>☀️ Stars</h3>
+      <span class="count-badge">{{ starCount }}</span>
+    </div>
+    <div class="cards-container" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; align-items: center; justify-content: center; min-height: 200px;">
+      <p style="text-align: center; color: var(--text-secondary);">Track stars by spectral classification and luminosity, associated with host galaxies.</p>
+      <a href="/stars" class="btn btn-secondary" style="width: 100%;">View All Stars</a>
+    </div>
+  </div>
+
+  <!-- Planets Summary Card -->
+  <div class="grid-column">
+    <div class="column-header">
+      <h3>🪐 Planets</h3>
+      <span class="count-badge">{{ planetCount }}</span>
+    </div>
+    <div class="cards-container" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; align-items: center; justify-content: center; min-height: 200px;">
+      <p style="text-align: center; color: var(--text-secondary);">Track terrestrial, gas giant, ice giant, and dwarf planets orbiting stars.</p>
+      <a href="/planets" class="btn btn-secondary" style="width: 100%;">View All Planets</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Planets{% endblock %}
+
+{% block content %}
+<section class="overview-section">
+  <div class="section-header">
+    <h2>Planets Catalog</h2>
+    <p>View and manage planet classification, masses, and their parent stellar systems.</p>
+  </div>
+  
+  <div class="action-grid">
+    <a href="/planets/new" class="btn btn-primary">+ Add Planet</a>
+  </div>
+</section>
+
+{% if planets is empty %}
+  <div class="detail-card" style="text-align: center; padding: 3rem;">
+    <p style="color: var(--text-secondary); font-size: 1.15rem;">No planets found in the catalog.</p>
+    <a href="/planets/new" class="btn btn-primary" style="margin-top: 1rem;">Add the first Planet</a>
+  </div>
+{% else %}
+  <div class="data-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+    {% for planet in planets %}
+      <div class="card card-planet">
+        {% if planet.extension %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border);">
+            <img src="/images/planet-{{ planet.id }}{{ planet.extension }}" alt="{{ planet.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        {% else %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border); background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+            <span>No Image Uploaded</span>
+          </div>
+        {% endif %}
+
+        <div class="card-header">
+          <h4 class="card-title">{{ planet.name }}</h4>
+          <span class="badge" style="background: rgba(168, 85, 247, 0.08);">ID: {{ planet.id }}</span>
+        </div>
+
+        <div class="card-metadata">
+          <div class="meta-item">
+            <span class="meta-label">Classification</span>
+            <span class="meta-value">{{ planet.type }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Mass (M⊕)</span>
+            <span class="meta-value">{{ planet.mass }}</span>
+          </div>
+        </div>
+
+        <div class="card-relations">
+          <div class="relations-title">
+            <span>Orbiting Stars</span>
+            <span class="count-badge" style="font-size: 0.7rem; padding: 0.1rem 0.4rem;">{{ planet.stars|length }}</span>
+          </div>
+          <div class="relations-list">
+            {% if planet.stars is not empty %}
+              {% for star in planet.stars|slice(0, 3) %}
+                <span class="relation-tag">☀️ {{ star.name }}</span>
+              {% endfor %}
+              {% if planet.stars|length > 3 %}
+                <span class="relation-tag" style="border: none; background: transparent;">+{{ planet.stars|length - 3 }} more</span>
+              {% endif %}
+            {% else %}
+              <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Unlinked / Rogue planet</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <a href="/planets/{{ planet.id }}" class="btn btn-secondary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem;">View Details</a>
+          <a href="/planets/{{ planet.id }}/edit" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem;" title="Edit Planet">✏️</a>
+          <a href="/planets/{{ planet.id }}/delete" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem; color: var(--color-danger); border-color: rgba(239,68,68,0.2);" onclick="return confirm('Are you sure you want to delete this planet?')" title="Delete Planet">🗑️</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

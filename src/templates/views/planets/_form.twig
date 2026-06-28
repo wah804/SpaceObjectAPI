@@ -1,0 +1,42 @@
+<form enctype="multipart/form-data" method="POST" action="{% if planet.id %}/planets/{{ planet.id }}{% else %}/planets{% endif %}">
+  {% if planet.id %}
+    <input type="hidden" name="id" value="{{ planet.id }}">
+  {% endif %}
+  
+  <div class="form-group">
+    <label for="name">Planet Name:</label>
+    <input type="text" id="name" name="name" required placeholder="e.g., Earth" value="{{ planet.name }}">
+  </div>
+  
+  <div class="form-group">
+    <label for="type">Planet Classification:</label>
+    <select id="type" name="type" required>
+      <option value="Terrestrial" {% if planet.type == 'Terrestrial' %}selected{% endif %}>Terrestrial (Rocky)</option>
+      <option value="Gas Giant" {% if planet.type == 'Gas Giant' %}selected{% endif %}>Gas Giant</option>
+      <option value="Ice Giant" {% if planet.type == 'Ice Giant' %}selected{% endif %}>Ice Giant</option>
+      <option value="Super-Earth" {% if planet.type == 'Super-Earth' %}selected{% endif %}>Super-Earth</option>
+      <option value="Dwarf Planet" {% if planet.type == 'Dwarf Planet' %}selected{% endif %}>Dwarf Planet</option>
+    </select>
+  </div>
+  
+  <div class="form-group">
+    <label for="mass">Mass (Earth Masses):</label>
+    <input type="number" id="mass" name="mass" min="0" step="any" required placeholder="e.g., 1.0" value="{{ planet.mass }}">
+  </div>
+
+  <div class="form-group">
+    <label for="image">Upload Planet Image:</label>
+    <input type="file" id="image" name="image" accept="image/*">
+    {% if planet.extension %}
+      <div class="image-preview-container">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Current Image:</p>
+        <img class="image-preview" src="/images/planet-{{ planet.id }}{{ planet.extension }}" alt="{{ planet.name }}">
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="modal-footer">
+    <a href="/planets" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save Planet</button>
+  </div>
+</form>

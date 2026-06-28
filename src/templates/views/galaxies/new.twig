@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}New Galaxy{% endblock %}
+
+{% block content %}
+<a href="/galaxies" class="back-link">&larr; Back to Galaxies</a>
+
+<div class="detail-card">
+  <h2>🌌 Register New Galaxy</h2>
+  <p style="color: var(--text-secondary);">Enter the cosmological coordinates and characteristics of the galaxy.</p>
+  
+  {% include "views/galaxies/_form.twig" %}
+</div>
+{% endblock %}

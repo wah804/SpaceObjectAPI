@@ -1,0 +1,41 @@
+<form enctype="multipart/form-data" method="POST" action="{% if galaxy.id %}/galaxies/{{ galaxy.id }}{% else %}/galaxies{% endif %}">
+  {% if galaxy.id %}
+    <input type="hidden" name="id" value="{{ galaxy.id }}">
+  {% endif %}
+  
+  <div class="form-group">
+    <label for="name">Galaxy Name:</label>
+    <input type="text" id="name" name="name" required placeholder="e.g., Milky Way" value="{{ galaxy.name }}">
+  </div>
+  
+  <div class="form-group">
+    <label for="type">Morphological Type:</label>
+    <select id="type" name="type" required>
+      <option value="Spiral" {% if galaxy.type == 'Spiral' %}selected{% endif %}>Spiral</option>
+      <option value="Elliptical" {% if galaxy.type == 'Elliptical' %}selected{% endif %}>Elliptical</option>
+      <option value="Lenticular" {% if galaxy.type == 'Lenticular' %}selected{% endif %}>Lenticular</option>
+      <option value="Irregular" {% if galaxy.type == 'Irregular' %}selected{% endif %}>Irregular</option>
+    </select>
+  </div>
+  
+  <div class="form-group">
+    <label for="distanceLightYears">Distance (Light Years):</label>
+    <input type="number" id="distanceLightYears" name="distanceLightYears" min="0" step="any" required placeholder="e.g., 0 for home galaxy" value="{{ galaxy.distanceLightYears }}">
+  </div>
+
+  <div class="form-group">
+    <label for="image">Upload Galaxy Image:</label>
+    <input type="file" id="image" name="image" accept="image/*">
+    {% if galaxy.extension %}
+      <div class="image-preview-container">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Current Image:</p>
+        <img class="image-preview" src="/images/galaxy-{{ galaxy.id }}{{ galaxy.extension }}" alt="{{ galaxy.name }}">
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="modal-footer">
+    <a href="/galaxies" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save Galaxy</button>
+  </div>
+</form>

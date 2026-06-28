@@ -1,0 +1,81 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}{{ planet.name }}{% endblock %}
+
+{% block content %}
+<a href="/planets" class="back-link">&larr; Back to Planets Catalog</a>
+
+<div class="detail-card">
+  <div class="detail-layout">
+    
+    <!-- Info Section -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 1rem;">
+        <h2 style="font-family: var(--font-title); font-size: 2rem; margin-bottom: 0.25rem;">🪐 {{ planet.name }}</h2>
+        <span class="badge" style="background: rgba(168, 85, 247, 0.08); font-size: 0.8rem;">Planet ID: {{ planet.id }}</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="info-label">Planet Classification</span>
+          <span class="info-value">{{ planet.type }}</span>
+        </div>
+        <div class="info-box">
+          <span class="info-label">Mass (Earth Masses)</span>
+          <span class="info-value">{{ planet.mass }} M⊕</span>
+        </div>
+      </div>
+
+      <!-- Orbiting Stars Section -->
+      <div>
+        <h3 style="font-family: var(--font-title); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          ☀️ Orbiting Stars <span class="count-badge">{{ planet.stars|length }}</span>
+        </h3>
+        
+        {% if planet.stars is empty %}
+          <div style="background: rgba(255,255,255,0.01); border: 1px dashed var(--panel-border); padding: 1.5rem; border-radius: 8px; text-align: center; color: var(--text-muted);">
+            This planet is currently a rogue/unlinked planet (not orbiting any star).
+          </div>
+        {% else %}
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for star in planet.stars %}
+              <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--panel-border); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h4 style="font-family: var(--font-title); font-weight: 600;">☀️ {{ star.name }}</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Spectral Type: {{ star.spectralType }} &bull; Galaxy: {{ star.galaxy.name }}</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <a href="/stars/{{ star.id }}" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">Details</a>
+                  <a href="/stars/{{ star.id }}/planets/{{ planet.id }}/remove" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem; color: var(--color-danger); border-color: rgba(239,68,68,0.2);" onclick="return confirm('Remove orbit link for this planet?')">Break Orbit</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="btn-group" style="border-top: 1px solid var(--panel-border); padding-top: 1.5rem;">
+        <a href="/planets/{{ planet.id }}/edit" class="btn btn-primary">Edit Planet Details</a>
+        <a href="/planets/{{ planet.id }}/delete" class="btn btn-secondary" style="color: var(--color-danger); border-color: rgba(239,68,68,0.25);" onclick="return confirm('Are you sure you want to delete this planet?')">Delete Planet</a>
+      </div>
+    </div>
+
+    <!-- Image Section -->
+    <div style="display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+      <h3 style="font-family: var(--font-title); align-self: flex-start;">Visual Representation</h3>
+      {% if planet.extension %}
+        <div style="width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--panel-border); box-shadow: var(--shadow-md); background: rgba(0,0,0,0.2);">
+          <img src="/images/planet-{{ planet.id }}{{ planet.extension }}" alt="{{ planet.name }}" style="width: 100%; display: block; object-fit: cover;">
+        </div>
+      {% else %}
+        <div style="width: 100%; height: 250px; border: 2px dashed var(--panel-border); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; color: var(--text-muted); text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.1);">
+          <span style="font-size: 2.5rem;">🪐</span>
+          <span>No image representation uploaded.</span>
+          <a href="/planets/{{ planet.id }}/edit" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Upload Image</a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

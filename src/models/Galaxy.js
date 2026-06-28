@@ -28,6 +28,10 @@ const Galaxy = sequelize.define('Galaxy', {
     validate: {
       min: 0
     }
+  },
+  extension: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'galaxies',

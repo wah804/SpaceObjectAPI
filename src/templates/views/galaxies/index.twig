@@ -1,0 +1,80 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Galaxies{% endblock %}
+
+{% block content %}
+<section class="overview-section">
+  <div class="section-header">
+    <h2>Galaxy Catalog</h2>
+    <p>View and manage all morphological galaxy structures currently registered.</p>
+  </div>
+  
+  <div class="action-grid">
+    <a href="/galaxies/new" class="btn btn-primary">+ Add Galaxy</a>
+  </div>
+</section>
+
+{% if galaxies is empty %}
+  <div class="detail-card" style="text-align: center; padding: 3rem;">
+    <p style="color: var(--text-secondary); font-size: 1.15rem;">No galaxies found in the catalog.</p>
+    <a href="/galaxies/new" class="btn btn-primary" style="margin-top: 1rem;">Add the first Galaxy</a>
+  </div>
+{% else %}
+  <div class="data-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+    {% for galaxy in galaxies %}
+      <div class="card card-galaxy">
+        {% if galaxy.extension %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border);">
+            <img src="/images/galaxy-{{ galaxy.id }}{{ galaxy.extension }}" alt="{{ galaxy.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        {% else %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border); background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+            <span>No Image Uploaded</span>
+          </div>
+        {% endif %}
+
+        <div class="card-header">
+          <h4 class="card-title">{{ galaxy.name }}</h4>
+          <span class="badge" style="background: rgba(0, 229, 255, 0.08);">ID: {{ galaxy.id }}</span>
+        </div>
+
+        <div class="card-metadata">
+          <div class="meta-item">
+            <span class="meta-label">Type</span>
+            <span class="meta-value">{{ galaxy.type }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Distance</span>
+            <span class="meta-value">{{ galaxy.distanceLightYears }} LY</span>
+          </div>
+        </div>
+
+        <div class="card-relations">
+          <div class="relations-title">
+            <span>Orbiting Stars</span>
+            <span class="count-badge" style="font-size: 0.7rem; padding: 0.1rem 0.4rem;">{{ galaxy.stars|length }}</span>
+          </div>
+          <div class="relations-list">
+            {% if galaxy.stars is not empty %}
+              {% for star in galaxy.stars|slice(0, 3) %}
+                <span class="relation-tag">☀️ {{ star.name }}</span>
+              {% endfor %}
+              {% if galaxy.stars|length > 3 %}
+                <span class="relation-tag" style="border: none; background: transparent;">+{{ galaxy.stars|length - 3 }} more</span>
+              {% endif %}
+            {% else %}
+              <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">No stars tracked</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <a href="/galaxies/{{ galaxy.id }}" class="btn btn-secondary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem;">View Details</a>
+          <a href="/galaxies/{{ galaxy.id }}/edit" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem;" title="Edit Galaxy">✏️</a>
+          <a href="/galaxies/{{ galaxy.id }}/delete" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem; color: var(--color-danger); border-color: rgba(239,68,68,0.2);" onclick="return confirm('Are you sure you want to delete this galaxy? This will cascade-delete all orbiting stars.')" title="Delete Galaxy">🗑️</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

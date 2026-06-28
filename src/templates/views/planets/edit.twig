@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Edit {{ planet.name }}{% endblock %}
+
+{% block content %}
+<a href="/planets/{{ planet.id }}" class="back-link">&larr; Back to {{ planet.name }} Details</a>
+
+<div class="detail-card">
+  <h2>🪐 Edit Planet: {{ planet.name }}</h2>
+  <p style="color: var(--text-secondary);">Update physical properties, classification, or upload a new image.</p>
+  
+  {% include "views/planets/_form.twig" %}
+</div>
+{% endblock %}

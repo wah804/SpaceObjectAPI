@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Edit {{ star.name }}{% endblock %}
+
+{% block content %}
+<a href="/stars/{{ star.id }}" class="back-link">&larr; Back to {{ star.name }} Details</a>
+
+<div class="detail-card">
+  <h2>☀️ Edit Star: {{ star.name }}</h2>
+  <p style="color: var(--text-secondary);">Update star parameters, host galaxy association, or upload a new image.</p>
+  
+  {% include "views/stars/_form.twig" %}
+</div>
+{% endblock %}

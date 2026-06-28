@@ -28,6 +28,10 @@ const Planet = sequelize.define('Planet', {
     validate: {
       min: 0
     }
+  },
+  extension: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'planets',

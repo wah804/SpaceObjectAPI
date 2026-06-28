@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}New Planet{% endblock %}
+
+{% block content %}
+<a href="/planets" class="back-link">&larr; Back to Planets</a>
+
+<div class="detail-card">
+  <h2>🪐 Register New Planet</h2>
+  <p style="color: var(--text-secondary);">Enter physical properties of the planet.</p>
+  
+  {% include "views/planets/_form.twig" %}
+</div>
+{% endblock %}

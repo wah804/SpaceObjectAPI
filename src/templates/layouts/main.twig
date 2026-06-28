@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cosmic Atlas{% endblock %} - Star Tracker Dashboard</title>
+  <meta name="description" content="Stunning RESTful API Client and Dashboard for tracking Galaxies, Stars, and Planets.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle = document.getElementById('themeToggle');
+      const currentTheme = localStorage.getItem('color-scheme') || 'dark';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      
+      themeToggle.addEventListener('click', () => {
+        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('color-scheme', theme);
+      });
+    });
+  </script>
+  <style>
+    /* Add extra spacing and custom details for subpages */
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .image-preview-container {
+      margin: 1rem 0;
+      border: 1px dashed var(--panel-border);
+      padding: 0.5rem;
+      border-radius: 8px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+    }
+    .image-preview {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover {
+      color: var(--color-primary);
+    }
+    .detail-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 768px) {
+      .detail-layout {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .info-box {
+      background: rgba(0,0,0,0.1);
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+    .info-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .info-value {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 0.5rem;
+    }
+    .nav-tab {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover {
+      color: var(--color-primary);
+      background: rgba(255,255,255,0.03);
+    }
+    .nav-tab.active {
+      color: var(--color-primary);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <header class="app-header">
+    <div class="logo-container">
+      <span class="logo-icon">✨</span>
+      <h1><a href="/" style="text-decoration: none; color: inherit;">COSMIC ATLAS</a></h1>
+      <span class="badge">UI v2.0</span>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn btn-secondary btn-icon" title="Toggle Theme" aria-label="Toggle dark mode">
+        <span class="theme-icon-light">☀️</span>
+        <span class="theme-icon-dark">🌙</span>
+      </button>
+      <span id="apiStatus" class="status-indicator online">System Active</span>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <a href="/" class="nav-tab {% if activeTab == 'home' %}active{% endif %}">🏠 Home</a>
+      <a href="/galaxies" class="nav-tab {% if activeTab == 'galaxies' %}active{% endif %}">🌌 Galaxies</a>
+      <a href="/stars" class="nav-tab {% if activeTab == 'stars' %}active{% endif %}">☀️ Stars</a>
+      <a href="/planets" class="nav-tab {% if activeTab == 'planets' %}active{% endif %}">🪐 Planets</a>
+    </nav>
+
+    <!-- Error/Alert banner if any -->
+    {% if errors %}
+      <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid var(--color-danger); border-radius: 8px; padding: 1rem; margin-bottom: 2rem; color: #fecaca;">
+        <h4 style="margin-bottom: 0.5rem; font-weight: 700;">Please correct the following errors:</h4>
+        <ul style="margin-left: 1.5rem;">
+          {% for error in errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <p>SpaceObjectLib RESTful MVC Application &bull; Built with SQLite, Sequelize, Express, and Twig</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<form enctype="multipart/form-data" method="POST" action="{% if star.id %}/stars/{{ star.id }}{% else %}/stars{% endif %}">
+  {% if star.id %}
+    <input type="hidden" name="id" value="{{ star.id }}">
+  {% endif %}
+  
+  <div class="form-group">
+    <label for="name">Star Name:</label>
+    <input type="text" id="name" name="name" required placeholder="e.g., Sol" value="{{ star.name }}">
+  </div>
+  
+  <div class="form-group">
+    <label for="spectralType">Spectral Classification:</label>
+    <input type="text" id="spectralType" name="spectralType" required placeholder="e.g., G2V, M5.5Ve" value="{{ star.spectralType }}">
+  </div>
+  
+  <div class="form-group">
+    <label for="luminosity">Luminosity (Solar Units):</label>
+    <input type="number" id="luminosity" name="luminosity" min="0" step="any" required placeholder="e.g., 1.0" value="{{ star.luminosity }}">
+  </div>
+
+  <div class="form-group">
+    <label for="galaxyId">Host Galaxy:</label>
+    <select id="galaxyId" name="galaxyId" required>
+      <option value="" disabled {% if not star.galaxyId and not selectedGalaxyId %}selected{% endif %}>Select Host Galaxy...</option>
+      {% for galaxy in galaxies %}
+        <option value="{{ galaxy.id }}" {% if star.galaxyId == galaxy.id or selectedGalaxyId == galaxy.id %}selected{% endif %}>
+          {{ galaxy.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="image">Upload Star Image:</label>
+    <input type="file" id="image" name="image" accept="image/*">
+    {% if star.extension %}
+      <div class="image-preview-container">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Current Image:</p>
+        <img class="image-preview" src="/images/star-{{ star.id }}{{ star.extension }}" alt="{{ star.name }}">
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="modal-footer">
+    <a href="/stars" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save Star</button>
+  </div>
+</form>

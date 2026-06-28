@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Edit {{ galaxy.name }}{% endblock %}
+
+{% block content %}
+<a href="/galaxies/{{ galaxy.id }}" class="back-link">&larr; Back to {{ galaxy.name }} Details</a>
+
+<div class="detail-card">
+  <h2>🌌 Edit Galaxy: {{ galaxy.name }}</h2>
+  <p style="color: var(--text-secondary);">Update morphological features or upload a new image.</p>
+  
+  {% include "views/galaxies/_form.twig" %}
+</div>
+{% endblock %}

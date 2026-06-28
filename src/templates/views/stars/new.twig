@@ -1,0 +1,14 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}New Star{% endblock %}
+
+{% block content %}
+<a href="/stars" class="back-link">&larr; Back to Stars</a>
+
+<div class="detail-card">
+  <h2>☀️ Register New Star</h2>
+  <p style="color: var(--text-secondary);">Register a stellar system associated with a host galaxy.</p>
+  
+  {% include "views/stars/_form.twig" %}
+</div>
+{% endblock %}

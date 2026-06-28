@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>cURL Verification Report</title>
+  <style>
+    :root {
+      --bg-color: #0b0c16;
+      --panel-bg: rgba(20, 22, 45, 0.6);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --color-primary: #00e5ff;
+      --color-secondary: #a855f7;
+      --color-accent: #ffab00;
+      --color-success: #10b981;
+      --color-danger: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 3rem 2rem;
+      background-image: radial-gradient(circle at 50% 50%, #131530 0%, #080914 100%);
+      background-attachment: fixed;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .header {
+      border-bottom: 2px solid var(--panel-border);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 2.5rem;
+      margin: 0;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #fff 30%, var(--color-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 3rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .summary-table th, .summary-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .summary-table th {
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .summary-table tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .badge-get { background: rgba(0, 229, 255, 0.15); color: var(--color-primary); }
+    .badge-post { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+    .badge-put { background: rgba(255, 171, 0, 0.15); color: var(--color-accent); }
+    .badge-delete { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+    
+    .status-badge {
+      font-weight: bold;
+    }
+    .status-2xx { color: var(--color-success); }
+    .status-4xx { color: var(--color-danger); }
+    
+    .test-case {
+      margin-bottom: 4rem;
+      page-break-inside: avoid;
+    }
+    .test-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .test-header h2 {
+      font-size: 1.3rem;
+      margin: 0;
+      color: var(--color-primary);
+    }
+    
+    /* Terminal window simulation styles */
+    .terminal {
+      background: #05050c;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.85rem;
+      margin-bottom: 2rem;
+    }
+    .terminal-header {
+      background: #121324;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .buttons {
+      display: flex;
+      gap: 6px;
+      margin-right: 1.5rem;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+    .terminal-title {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .terminal-body {
+      padding: 1.25rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .command {
+      color: #38bdf8;
+      margin-bottom: 1.5rem;
+      border-left: 2px solid var(--color-primary);
+      padding-left: 0.75rem;
+    }
+    .response-headers {
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .response-body {
+      color: #34d399;
+    }
+    .comment {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>SpaceObjectLib API</h1>
+      <p>Automated cURL Verification and Integration Report</p>
+    </div>
+
+    <h2>Test Summary</h2>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Test Name</th>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Status</th>
+          <th>Time (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <td><strong>GET /galaxies (List Seed Galaxies)</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/galaxies</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>18ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>POST /galaxies (Create Galaxy)</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/galaxies</code></td>
+            <td><span class="status-badge status-2xx">201 Created</span></td>
+            <td>8ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>PUT /galaxies/4 (Update Galaxy)</strong></td>
+            <td><span class="badge badge-put">PUT</span></td>
+            <td><code>/galaxies/4</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>2ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>GET /galaxies/4 (Fetch Galaxy)</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/galaxies/4</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>3ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>POST /stars (Create Star)</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/stars</code></td>
+            <td><span class="status-badge status-2xx">201 Created</span></td>
+            <td>3ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>GET /stars/4 (Fetch Star Details)</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/stars/4</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>1ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>POST /planets (Create Planet)</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/planets</code></td>
+            <td><span class="status-badge status-2xx">201 Created</span></td>
+            <td>1ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>POST /stars/4/planets/5 (Link Planet to Star)</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/stars/4/planets/5</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>2ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>GET /stars/4 (Fetch Star with Orbiting Planets)</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/stars/4</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>3ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>DELETE /stars/4/planets/5 (Unlink Planet from Star)</strong></td>
+            <td><span class="badge badge-delete">DELETE</span></td>
+            <td><code>/stars/4/planets/5</code></td>
+            <td><span class="status-badge status-2xx">200 OK</span></td>
+            <td>2ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>DELETE /stars/4 (Delete Star)</strong></td>
+            <td><span class="badge badge-delete">DELETE</span></td>
+            <td><code>/stars/4</code></td>
+            <td><span class="status-badge status-2xx">204 No Content</span></td>
+            <td>1ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>DELETE /planets/5 (Delete Planet)</strong></td>
+            <td><span class="badge badge-delete">DELETE</span></td>
+            <td><code>/planets/5</code></td>
+            <td><span class="status-badge status-2xx">204 No Content</span></td>
+            <td>2ms</td>
+          </tr>
+        
+          <tr>
+            <td><strong>DELETE /galaxies/4 (Delete Galaxy)</strong></td>
+            <td><span class="badge badge-delete">DELETE</span></td>
+            <td><code>/galaxies/4</code></td>
+            <td><span class="status-badge status-2xx">204 No Content</span></td>
+            <td>2ms</td>
+          </tr>
+        
+      </tbody>
+    </table>
+
+    <h2 style="margin-top: 4rem; margin-bottom: 2rem;">Terminal Execution logs</h2>
+    
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#1 - GET /galaxies (List Seed Galaxies)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; GET /galaxies</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X GET \
+  "http://localhost:3999/api/galaxies"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 449
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">[
+  {
+    "id": 1,
+    "name": "Milky Way",
+    "type": "Spiral",
+    "distanceLightYears": 0,
+    "createdAt": "2026-06-21T23:14:28.400Z",
+    "updatedAt": "2026-06-21T23:14:28.400Z"
+  },
+  {
+    "id": 2,
+    "name": "Andromeda",
+    "type": "Spiral",
+    "distanceLightYears": 2537000,
+    "createdAt": "2026-06-21T23:14:28.402Z",
+    "updatedAt": "2026-06-21T23:14:28.402Z"
+  },
+  {
+    "id": 3,
+    "name": "Triangulum",
+    "type": "Spiral",
+    "distanceLightYears": 2730000,
+    "createdAt": "2026-06-21T23:14:28.403Z",
+    "updatedAt": "2026-06-21T23:14:28.403Z"
+  }
+]</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#2 - POST /galaxies (Create Galaxy)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; POST /galaxies</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X POST \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Whirlpool Galaxy",
+  "type": "Spiral",
+  "distanceLightYears": 23000000
+}' \
+  "http://localhost:3999/api/galaxies"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Content-Length: 158
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Galaxy",
+  "type": "Spiral",
+  "distanceLightYears": 23000000,
+  "updatedAt": "2026-06-21T23:14:28.435Z",
+  "createdAt": "2026-06-21T23:14:28.435Z"
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#3 - PUT /galaxies/4 (Update Galaxy)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; PUT /galaxies/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X PUT \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Whirlpool Galaxy Prime",
+  "type": "Spiral",
+  "distanceLightYears": 23500000
+}' \
+  "http://localhost:3999/api/galaxies/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 164
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Galaxy Prime",
+  "type": "Spiral",
+  "distanceLightYears": 23500000,
+  "createdAt": "2026-06-21T23:14:28.435Z",
+  "updatedAt": "2026-06-21T23:14:28.437Z"
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#4 - GET /galaxies/4 (Fetch Galaxy)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; GET /galaxies/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X GET \
+  "http://localhost:3999/api/galaxies/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 175
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Galaxy Prime",
+  "type": "Spiral",
+  "distanceLightYears": 23500000,
+  "createdAt": "2026-06-21T23:14:28.435Z",
+  "updatedAt": "2026-06-21T23:14:28.437Z",
+  "stars": []
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#5 - POST /stars (Create Star)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; POST /stars</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X POST \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Whirlpool Star A",
+  "spectralType": "F8V",
+  "luminosity": 1.8,
+  "galaxyId": 4
+}' \
+  "http://localhost:3999/api/stars"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Content-Length: 337
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Star A",
+  "spectralType": "F8V",
+  "luminosity": 1.8,
+  "galaxyId": 4,
+  "createdAt": "2026-06-21T23:14:28.442Z",
+  "updatedAt": "2026-06-21T23:14:28.442Z",
+  "galaxy": {
+    "id": 4,
+    "name": "Whirlpool Galaxy Prime",
+    "type": "Spiral",
+    "distanceLightYears": 23500000,
+    "createdAt": "2026-06-21T23:14:28.435Z",
+    "updatedAt": "2026-06-21T23:14:28.437Z"
+  }
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#6 - GET /stars/4 (Fetch Star Details)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; GET /stars/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X GET \
+  "http://localhost:3999/api/stars/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 350
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Star A",
+  "spectralType": "F8V",
+  "luminosity": 1.8,
+  "galaxyId": 4,
+  "createdAt": "2026-06-21T23:14:28.442Z",
+  "updatedAt": "2026-06-21T23:14:28.442Z",
+  "galaxy": {
+    "id": 4,
+    "name": "Whirlpool Galaxy Prime",
+    "type": "Spiral",
+    "distanceLightYears": 23500000,
+    "createdAt": "2026-06-21T23:14:28.435Z",
+    "updatedAt": "2026-06-21T23:14:28.437Z"
+  },
+  "planets": []
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#7 - POST /planets (Create Planet)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; POST /planets</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X POST \
+  -H "Content-Type: application/json" \
+  -d '{
+  "name": "Whirlpool Planet X",
+  "type": "Super-Earth",
+  "mass": 5.4
+}' \
+  "http://localhost:3999/api/planets"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Content-Length: 146
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 5,
+  "name": "Whirlpool Planet X",
+  "type": "Super-Earth",
+  "mass": 5.4,
+  "updatedAt": "2026-06-21T23:14:28.447Z",
+  "createdAt": "2026-06-21T23:14:28.447Z"
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#8 - POST /stars/4/planets/5 (Link Planet to Star)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; POST /stars/4/planets/5</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X POST \
+  "http://localhost:3999/api/stars/4/planets/5"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 90
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "message": "Planet Whirlpool Planet X successfully associated with Star Whirlpool Star A"
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#9 - GET /stars/4 (Fetch Star with Orbiting Planets)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; GET /stars/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X GET \
+  "http://localhost:3999/api/stars/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 496
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "id": 4,
+  "name": "Whirlpool Star A",
+  "spectralType": "F8V",
+  "luminosity": 1.8,
+  "galaxyId": 4,
+  "createdAt": "2026-06-21T23:14:28.442Z",
+  "updatedAt": "2026-06-21T23:14:28.442Z",
+  "galaxy": {
+    "id": 4,
+    "name": "Whirlpool Galaxy Prime",
+    "type": "Spiral",
+    "distanceLightYears": 23500000,
+    "createdAt": "2026-06-21T23:14:28.435Z",
+    "updatedAt": "2026-06-21T23:14:28.437Z"
+  },
+  "planets": [
+    {
+      "id": 5,
+      "name": "Whirlpool Planet X",
+      "type": "Super-Earth",
+      "mass": 5.4,
+      "createdAt": "2026-06-21T23:14:28.447Z",
+      "updatedAt": "2026-06-21T23:14:28.447Z"
+    }
+  ]
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#10 - DELETE /stars/4/planets/5 (Unlink Planet from Star)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; DELETE /stars/4/planets/5</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X DELETE \
+  "http://localhost:3999/api/stars/4/planets/5"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 93
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body">{
+  "message": "Association between Star Whirlpool Star A and Planet Whirlpool Planet X removed"
+}</div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#11 - DELETE /stars/4 (Delete Star)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; DELETE /stars/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X DELETE \
+  "http://localhost:3999/api/stars/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 204 No Content
+Content-Type: application/json
+Content-Length: 0
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body"></div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#12 - DELETE /planets/5 (Delete Planet)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; DELETE /planets/5</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X DELETE \
+  "http://localhost:3999/api/planets/5"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 204 No Content
+Content-Type: application/json
+Content-Length: 0
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body"></div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="test-case">
+        <div class="test-header">
+          <h2>#13 - DELETE /galaxies/4 (Delete Galaxy)</h2>
+        </div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="buttons">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="terminal-title">bash &mdash; curl &mdash; DELETE /galaxies/4</span>
+          </div>
+          <div class="terminal-body">
+            <div class="comment"># Executing cURL Command</div>
+            <div class="command">$ curl -i -X DELETE \
+  "http://localhost:3999/api/galaxies/4"</div>
+            
+            <div class="comment"># Response Headers</div>
+            <div class="response-headers">HTTP/1.1 204 No Content
+Content-Type: application/json
+Content-Length: 0
+Date: Sun, 21 Jun 2026 23:14:28 GMT
+Connection: keep-alive</div>
+            
+            <div class="comment"># Response JSON Output</div>
+            <div class="response-body"></div>
+          </div>
+        </div>
+      </div>
+    
+
+  </div>
+</body>
+</html>

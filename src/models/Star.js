@@ -36,6 +36,10 @@ const Star = sequelize.define('Star', {
       model: 'galaxies',
       key: 'id'
     }
+  },
+  extension: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'stars',

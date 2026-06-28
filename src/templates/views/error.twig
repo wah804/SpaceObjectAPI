@@ -1,0 +1,17 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="detail-card" style="border-left: 4px solid var(--color-danger);">
+  <h2>⚠️ An Error Occurred</h2>
+  <p style="color: var(--text-secondary); font-size: 1.1rem; margin: 1rem 0;">{{ message }}</p>
+  {% if error %}
+    <pre style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.9rem;">{{ error.stack }}</pre>
+  {% endif %}
+  <div style="margin-top: 1rem;">
+    <a href="javascript:history.back()" class="btn btn-secondary">&larr; Go Back</a>
+    <a href="/" class="btn btn-primary">Return Home</a>
+  </div>
+</div>
+{% endblock %}

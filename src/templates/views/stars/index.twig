@@ -1,0 +1,90 @@
+{% extends "layouts/main.twig" %}
+
+{% block title %}Stars{% endblock %}
+
+{% block content %}
+<section class="overview-section">
+  <div class="section-header">
+    <h2>Stars Catalog</h2>
+    <p>View and manage stellar coordinates, host galaxies, and orbiting planetary systems.</p>
+  </div>
+  
+  <div class="action-grid">
+    <a href="/stars/new" class="btn btn-primary">+ Add Star</a>
+  </div>
+</section>
+
+{% if stars is empty %}
+  <div class="detail-card" style="text-align: center; padding: 3rem;">
+    <p style="color: var(--text-secondary); font-size: 1.15rem;">No stars found in the catalog.</p>
+    <a href="/stars/new" class="btn btn-primary" style="margin-top: 1rem;">Add the first Star</a>
+  </div>
+{% else %}
+  <div class="data-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+    {% for star in stars %}
+      <div class="card card-star">
+        {% if star.extension %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border);">
+            <img src="/images/star-{{ star.id }}{{ star.extension }}" alt="{{ star.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        {% else %}
+          <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--panel-border); background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+            <span>No Image Uploaded</span>
+          </div>
+        {% endif %}
+
+        <div class="card-header">
+          <h4 class="card-title">{{ star.name }}</h4>
+          <span class="badge" style="background: rgba(255, 171, 0, 0.08);">ID: {{ star.id }}</span>
+        </div>
+
+        <div class="card-metadata">
+          <div class="meta-item">
+            <span class="meta-label">Spectral Class</span>
+            <span class="meta-value">{{ star.spectralType }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Luminosity</span>
+            <span class="meta-value">{{ star.luminosity }} L☉</span>
+          </div>
+          <div class="meta-item" style="grid-column: span 2; margin-top: 0.25rem;">
+            <span class="meta-label">Host Galaxy</span>
+            <span class="meta-value">
+              {% if star.galaxy %}
+                🌌 <a href="/galaxies/{{ star.galaxy.id }}" style="color: inherit; text-decoration: underline;">{{ star.galaxy.name }}</a>
+              {% else %}
+                None
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-relations">
+          <div class="relations-title">
+            <span>Orbiting Planets</span>
+            <span class="count-badge" style="font-size: 0.7rem; padding: 0.1rem 0.4rem;">{{ star.planets|length }}</span>
+          </div>
+          <div class="relations-list">
+            {% if star.planets is not empty %}
+              {% for planet in star.planets|slice(0, 3) %}
+                <span class="relation-tag">🪐 {{ planet.name }}</span>
+              {% endfor %}
+              {% if star.planets|length > 3 %}
+                <span class="relation-tag" style="border: none; background: transparent;">+{{ star.planets|length - 3 }} more</span>
+              {% endif %}
+            {% else %}
+              <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">No orbiting planets</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <a href="/stars/{{ star.id }}" class="btn btn-secondary" style="flex: 1; font-size: 0.8rem; padding: 0.5rem;">View Details</a>
+          <a href="/stars/{{ star.id }}/edit" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem;" title="Edit Star">✏️</a>
+          <a href="/stars/{{ star.id }}/delete" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.5rem; color: var(--color-danger); border-color: rgba(239,68,68,0.2);" onclick="return confirm('Are you sure you want to delete this star?')" title="Delete Star">🗑️</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
